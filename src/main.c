@@ -372,7 +372,6 @@ static esp_err_t create_tasks(void) {
 void app_main(void) {
     ESP_LOGI(TAG, "===================================");
     ESP_LOGI(TAG, "  Bee Flight Controller v1.0");
-    ESP_LOGI(TAG, "  Phase 1: Core Infrastructure");
     ESP_LOGI(TAG, "===================================");
     
     esp_err_t err;
