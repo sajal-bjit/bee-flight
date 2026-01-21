@@ -1,0 +1,40 @@
+name: bee_flight_control
+description: Flight control app for Bee Quadcopter
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # UI Components
+  cupertino_icons: ^1.0.2
+  flutter_joystick: ^0.1.0
+  
+  # Networking
+  network_info_plus: ^5.0.0
+  
+  # State Management
+  provider: ^6.1.1
+  
+  # Sensors & Device
+  sensors_plus: ^4.0.0
+  flutter_compass: ^0.8.0
+  
+  # UI Enhancement
+  flutter_svg: ^2.0.9
+  gauge_indicator: ^0.4.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/
+    - assets/icons/
