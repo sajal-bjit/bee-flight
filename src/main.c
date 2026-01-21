@@ -16,6 +16,7 @@
 #include "config.h"
 #include "safety_monitor.h"
 #include "pin_config.h"
+#include "battery_monitor.h"
 
 static const char *TAG = "MAIN";
 
@@ -200,6 +201,7 @@ static void telemetry_task(void* pvParameters) {
     while (1) {
         telemetry.armed_status = motor_is_armed() ? 1 : 0;
         telemetry.uptime_ms = xTaskGetTickCount() * portTICK_PERIOD_MS;
+        telemetry.battery_percent = battery_get_percentage();
         
         wifi_send_telemetry(&telemetry);
         
@@ -292,6 +294,19 @@ static esp_err_t init_modules(void) {
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Safety init failed: %s", esp_err_to_name(err));
         return err;
+    }
+    
+    ESP_LOGI(TAG, "Initializing battery monitor...");
+    battery_config_t battery_config = {
+        .adc_channel = BATTERY_ADC_CHANNEL,
+        .voltage_min_mv = BATTERY_VOLTAGE_MIN_MV,
+        .voltage_max_mv = BATTERY_VOLTAGE_MAX_MV,
+        .voltage_divider_ratio = BATTERY_VOLTAGE_DIVIDER_RATIO
+    };
+    err = battery_init(&battery_config);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "Battery monitor init failed (non-critical): %s", 
+                 esp_err_to_name(err));
     }
     
     ESP_LOGI(TAG, "All modules initialized successfully");
