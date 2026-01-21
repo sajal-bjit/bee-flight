@@ -94,6 +94,14 @@ esp_err_t pid_update_gains(pid_axis_e axis, const pid_gains_t* gains) {
     return ESP_OK;
 }
 
+esp_err_t pid_get_gains(pid_axis_e axis, pid_gains_t* gains) {
+    assert(axis < PID_AXIS_MAX);
+    assert(gains != NULL);
+    
+    memcpy(gains, &s_gains[axis], sizeof(pid_gains_t));
+    return ESP_OK;
+}
+
 void pid_reset(pid_axis_e axis) {
     assert(axis < PID_AXIS_MAX);
     

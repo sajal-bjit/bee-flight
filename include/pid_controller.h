@@ -43,6 +43,7 @@ typedef struct {
 esp_err_t pid_init(pid_axis_e axis, const pid_gains_t* gains);
 int32_t pid_calculate(pid_axis_e axis, float setpoint, float actual, float dt_ms);
 esp_err_t pid_update_gains(pid_axis_e axis, const pid_gains_t* gains);
+esp_err_t pid_get_gains(pid_axis_e axis, pid_gains_t* gains);
 void pid_reset(pid_axis_e axis);
 void pid_get_state(pid_axis_e axis, pid_state_t* state);
 

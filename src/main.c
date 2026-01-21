@@ -169,12 +169,16 @@ static void wifi_task(void* pvParameters) {
         if (err == ESP_OK) {
             g_last_command_timestamp_ms = xTaskGetTickCount() * portTICK_PERIOD_MS;
             
-            xQueueOverwrite(g_command_queue, &command);
-            
-            if (command.arm_disarm == 1) {
-                motor_arm();
+            if (command.command_type != COMMAND_TYPE_FLIGHT) {
+                wifi_handle_special_command(&command);
             } else {
-                motor_disarm();
+                xQueueOverwrite(g_command_queue, &command);
+                
+                if (command.arm_disarm == 1) {
+                    motor_arm();
+                } else {
+                    motor_disarm();
+                }
             }
         }
         

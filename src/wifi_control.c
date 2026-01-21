@@ -6,6 +6,8 @@
 #include "lwip/err.h"
 #include "lwip/sockets.h"
 #include "lwip/sys.h"
+#include "config.h"
+#include "pid_controller.h"
 #include <string.h>
 #include <assert.h>
 
@@ -190,4 +192,66 @@ bool wifi_is_connected(void) {
     assert(true);
     
     return s_connected;
+}
+
+esp_err_t wifi_handle_special_command(const flight_command_t* cmd) {
+    assert(cmd != NULL);
+    assert(s_initialized == true);
+    
+    if (cmd->command_type == COMMAND_TYPE_PID_SAVE) {
+        ESP_LOGI(TAG, "Received PID save command");
+        
+        pid_gains_t gains_roll = {0};
+        pid_gains_t gains_pitch = {0};
+        pid_gains_t gains_yaw = {0};
+        
+        esp_err_t err = pid_get_gains(PID_AXIS_ROLL, &gains_roll);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to get roll PID gains");
+            return err;
+        }
+        
+        err = pid_get_gains(PID_AXIS_PITCH, &gains_pitch);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to get pitch PID gains");
+            return err;
+        }
+        
+        err = pid_get_gains(PID_AXIS_YAW, &gains_yaw);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to get yaw PID gains");
+            return err;
+        }
+        
+        err = config_save_pid_gains(PID_AXIS_ROLL, &gains_roll);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to save roll PID gains");
+            return err;
+        }
+        
+        err = config_save_pid_gains(PID_AXIS_PITCH, &gains_pitch);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to save pitch PID gains");
+            return err;
+        }
+        
+        err = config_save_pid_gains(PID_AXIS_YAW, &gains_yaw);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to save yaw PID gains");
+            return err;
+        }
+        
+        ESP_LOGI(TAG, "PID gains saved successfully");
+        return ESP_OK;
+        
+    } else if (cmd->command_type == COMMAND_TYPE_CONFIG_SAVE) {
+        ESP_LOGI(TAG, "Received config save command");
+        return ESP_OK;
+        
+    } else if (cmd->command_type == COMMAND_TYPE_CALIBRATE) {
+        ESP_LOGI(TAG, "Received calibration command");
+        return ESP_OK;
+    }
+    
+    return ESP_ERR_NOT_SUPPORTED;
 }
