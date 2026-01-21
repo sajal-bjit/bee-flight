@@ -12,6 +12,8 @@
 
 import hypermedia.net.*;
 import controlP5.*;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 
 // UDP Communication
 UDP udp;
@@ -188,6 +190,14 @@ void setupUI() {
      .setPosition(xPos, yPos + spacing*17)
      .setSize(200, 40)
      .setLabel("Update PID Gains");
+  
+  cp5.addButton("SAVE_PID")
+     .setPosition(xPos, yPos + spacing*18.5)
+     .setSize(200, 40)
+     .setColorBackground(color(0, 150, 0))
+     .setColorForeground(color(0, 180, 0))
+     .setColorActive(color(0, 200, 0))
+     .setLabel("Save PID to Flash");
   
   cp5.addButton("CONNECT")
      .setPosition(xPos, 50)
@@ -443,11 +453,11 @@ void parseTelemetry(byte[] data) {
 }
 
 void sendFlightCommand() {
-  // Flight command packet structure:
+  // Flight command packet structure (updated with command_type):
   // throttle (int16), roll (int16), pitch (int16), yaw (int16)
-  // arm_disarm (uint8), timestamp_ms (uint32)
+  // arm_disarm (uint8), command_type (uint8), reserved (uint16), timestamp_ms (uint32)
   
-  ByteBuffer bb = ByteBuffer.allocate(15);
+  ByteBuffer bb = ByteBuffer.allocate(16);
   bb.order(ByteOrder.LITTLE_ENDIAN);
   
   bb.putShort((short)throttle);
@@ -455,6 +465,8 @@ void sendFlightCommand() {
   bb.putShort((short)pitchCmd);
   bb.putShort((short)yawCmd);
   bb.put((byte)(armRequest ? 1 : 0));
+  bb.put((byte)0);  // command_type = 0 (COMMAND_TYPE_FLIGHT)
+  bb.putShort((short)0);  // reserved
   bb.putInt(millis());
   
   udp.send(bb.array(), FLIGHT_CONTROLLER_IP, UDP_PORT);
@@ -467,6 +479,29 @@ void sendPIDGains() {
   println("Roll: Kp=" + pidKpRoll + " Ki=" + pidKiRoll + " Kd=" + pidKdRoll);
   println("Pitch: Kp=" + pidKpPitch + " Ki=" + pidKiPitch + " Kd=" + pidKdPitch);
   println("Yaw: Kp=" + pidKpYaw + " Ki=" + pidKiYaw + " Kd=" + pidKdYaw);
+}
+
+void savePIDToFlash() {
+  // Send special command to save current PID gains to NVS flash
+  // Command packet structure (same as flight command):
+  // throttle (int16), roll (int16), pitch (int16), yaw (int16)
+  // arm_disarm (uint8), command_type (uint8), reserved (uint16), timestamp_ms (uint32)
+  
+  ByteBuffer bb = ByteBuffer.allocate(16);
+  bb.order(ByteOrder.LITTLE_ENDIAN);
+  
+  bb.putShort((short)0);  // throttle (unused)
+  bb.putShort((short)0);  // roll (unused)
+  bb.putShort((short)0);  // pitch (unused)
+  bb.putShort((short)0);  // yaw (unused)
+  bb.put((byte)0);  // arm_disarm (unused)
+  bb.put((byte)1);  // command_type = 1 (COMMAND_TYPE_PID_SAVE)
+  bb.putShort((short)0);  // reserved
+  bb.putInt(millis());
+  
+  udp.send(bb.array(), FLIGHT_CONTROLLER_IP, UDP_PORT);
+  
+  println("PID Save command sent - gains will be persisted to flash");
 }
 
 // Button Handlers
@@ -486,6 +521,10 @@ void DISARM() {
 
 void SEND_PID() {
   sendPIDGains();
+}
+
+void SAVE_PID() {
+  savePIDToFlash();
 }
 
 void CONNECT() {
