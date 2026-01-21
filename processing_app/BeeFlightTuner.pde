@@ -218,7 +218,6 @@ void setupUI() {
      .setSize(200, 30)
      .setLabel("Connect to FC");
 }
-}
 
 void drawHeader() {
   fill(255);
