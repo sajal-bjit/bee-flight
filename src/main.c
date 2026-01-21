@@ -271,7 +271,7 @@ static esp_err_t init_modules(void) {
     }
     
     ESP_LOGI(TAG, "Initializing WiFi control...");
-    wifi_config_t wifi_config = {
+    flight_wifi_config_t wifi_config = {
         .ssid = "BeeFlightController",
         .password = "beeflight123",
         .channel = 6,

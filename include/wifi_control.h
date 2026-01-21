@@ -19,7 +19,7 @@ typedef struct {
     char password[64];
     uint8_t channel;
     uint8_t max_connections;
-} wifi_config_t;
+} flight_wifi_config_t;
 
 typedef struct {
     int16_t throttle;
@@ -38,7 +38,7 @@ typedef struct {
     uint32_t uptime_ms;
 } telemetry_packet_t;
 
-esp_err_t wifi_init(const wifi_config_t* config);
+esp_err_t wifi_init(const flight_wifi_config_t* config);
 esp_err_t wifi_start_server(uint16_t port);
 esp_err_t wifi_send_telemetry(const telemetry_packet_t* data);
 esp_err_t wifi_get_command(flight_command_t* cmd, uint32_t timeout_ms);
