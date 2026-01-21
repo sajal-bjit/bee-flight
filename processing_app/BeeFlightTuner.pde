@@ -100,109 +100,124 @@ void setupUI() {
   
   int xPos = 950;
   int yPos = 100;
-  int spacing = 45;
+  int spacing = 35;  // Reduced from 45 to fit everything
+  int currentY = yPos;
   
   // Roll PID Gains
   cp5.addSlider("pidKpRoll")
-     .setPosition(xPos, yPos)
+     .setPosition(xPos, currentY)
      .setSize(200, 20)
      .setRange(0, 5)
      .setValue(1.0)
      .setLabel("Roll Kp");
+  currentY += spacing;
   
   cp5.addSlider("pidKiRoll")
-     .setPosition(xPos, yPos + spacing)
+     .setPosition(xPos, currentY)
      .setSize(200, 20)
      .setRange(0, 2)
      .setValue(0.0)
      .setLabel("Roll Ki");
+  currentY += spacing;
   
   cp5.addSlider("pidKdRoll")
-     .setPosition(xPos, yPos + spacing*2)
+     .setPosition(xPos, currentY)
      .setSize(200, 20)
      .setRange(0, 1)
      .setValue(0.1)
      .setLabel("Roll Kd");
+  currentY += spacing + 10;  // Extra space between sections
   
   // Pitch PID Gains
   cp5.addSlider("pidKpPitch")
-     .setPosition(xPos, yPos + spacing*4)
+     .setPosition(xPos, currentY)
      .setSize(200, 20)
      .setRange(0, 5)
      .setValue(1.0)
      .setLabel("Pitch Kp");
+  currentY += spacing;
   
   cp5.addSlider("pidKiPitch")
-     .setPosition(xPos, yPos + spacing*5)
+     .setPosition(xPos, currentY)
      .setSize(200, 20)
      .setRange(0, 2)
      .setValue(0.0)
      .setLabel("Pitch Ki");
+  currentY += spacing;
   
   cp5.addSlider("pidKdPitch")
-     .setPosition(xPos, yPos + spacing*6)
+     .setPosition(xPos, currentY)
      .setSize(200, 20)
      .setRange(0, 1)
      .setValue(0.1)
      .setLabel("Pitch Kd");
+  currentY += spacing + 10;  // Extra space between sections
   
   // Yaw PID Gains
   cp5.addSlider("pidKpYaw")
-     .setPosition(xPos, yPos + spacing*8)
+     .setPosition(xPos, currentY)
      .setSize(200, 20)
      .setRange(0, 5)
      .setValue(2.0)
      .setLabel("Yaw Kp");
+  currentY += spacing;
   
   cp5.addSlider("pidKiYaw")
-     .setPosition(xPos, yPos + spacing*9)
+     .setPosition(xPos, currentY)
      .setSize(200, 20)
      .setRange(0, 2)
      .setValue(0.0)
      .setLabel("Yaw Ki");
+  currentY += spacing;
   
   cp5.addSlider("pidKdYaw")
-     .setPosition(xPos, yPos + spacing*10)
+     .setPosition(xPos, currentY)
      .setSize(200, 20)
      .setRange(0, 1)
      .setValue(0.0)
      .setLabel("Yaw Kd");
+  currentY += spacing + 15;  // Extra space before flight controls
   
   // Flight Controls
   cp5.addSlider("throttle")
-     .setPosition(xPos, yPos + spacing*13)
+     .setPosition(xPos, currentY)
      .setSize(200, 20)
      .setRange(0, 1000)
      .setValue(0)
      .setLabel("Throttle");
+  currentY += spacing + 10;
   
   cp5.addButton("ARM")
-     .setPosition(xPos, yPos + spacing*15)
+     .setPosition(xPos, currentY)
      .setSize(95, 40)
      .setLabel("ARM");
   
   cp5.addButton("DISARM")
-     .setPosition(xPos + 105, yPos + spacing*15)
+     .setPosition(xPos + 105, currentY)
      .setSize(95, 40)
      .setLabel("DISARM");
+  currentY += 50;  // Button height + spacing
   
   cp5.addButton("SEND_PID")
-     .setPosition(xPos, yPos + spacing*17)
+     .setPosition(xPos, currentY)
      .setSize(200, 40)
      .setLabel("Update PID Gains");
+  currentY += 50;  // Button height + spacing
   
   cp5.addButton("SAVE_PID")
-     .setPosition(xPos, yPos + spacing*18.5)
+     .setPosition(xPos, currentY)
      .setSize(200, 40)
      .setColorBackground(color(0, 150, 0))
      .setColorForeground(color(0, 180, 0))
      .setColorActive(color(0, 200, 0))
      .setLabel("Save PID to Flash");
+  currentY += 55;  // Button height + spacing
   
   cp5.addButton("CONNECT")
      .setPosition(xPos, 50)
      .setSize(200, 30)
      .setLabel("Connect to FC");
+}
 }
 
 void drawHeader() {
@@ -371,21 +386,23 @@ void drawPIDControls() {
   
   textSize(12);
   fill(200);
-  text("ROLL", 950, 120);
-  text("PITCH", 950, 300);
-  text("YAW", 950, 480);
+  text("ROLL", 950, 95);
+  text("PITCH", 950, 235);
+  text("YAW", 950, 375);
 }
 
 void drawFlightControls() {
   fill(255);
   textSize(16);
   textAlign(LEFT);
-  text("Flight Control", 950, 680);
+  text("Flight Control", 950, 515);
   
-  // Armed status
+  // Armed status indicator (below ARM/DISARM buttons)
   fill(armed ? color(0, 255, 0) : color(255, 0, 0));
-  textSize(20);
-  text(armed ? "ARMED" : "DISARMED", 1000, 760);
+  textSize(14);
+  textAlign(CENTER);
+  text(armed ? "ARMED" : "DISARMED", 1050, 610);
+  textAlign(LEFT);
 }
 
 void drawStatusBar() {
