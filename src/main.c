@@ -322,6 +322,13 @@ static esp_err_t init_modules(void) {
         return err;
     }
     
+    ESP_LOGI(TAG, "Starting WiFi UDP server...");
+    err = wifi_start_server(8888);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "WiFi server start failed: %s", esp_err_to_name(err));
+        return err;
+    }
+    
     ESP_LOGI(TAG, "Initializing safety monitor...");
     err = safety_init();
     if (err != ESP_OK) {
