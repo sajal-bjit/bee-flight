@@ -230,14 +230,43 @@ static esp_err_t init_modules(void) {
     
     ESP_LOGI(TAG, "Initializing sensor fusion...");
     fusion_config_t fusion_config = {
-        .type = FUSION_COMPLEMENTARY,
+        .type = FUSION_MADGWICK,
         .alpha = 0.98f,
-        .is_initialized = 0
+        .beta = 0.1f,
+        .use_magnetometer = 1,
+        .is_initialized = 0,
+        .mag_cal = {
+            .mag_offset_x = 0,
+            .mag_offset_y = 0,
+            .mag_offset_z = 0,
+            .mag_scale_x = 1000,
+            .mag_scale_y = 1000,
+            .mag_scale_z = 1000,
+            .is_calibrated = 0
+        }
     };
     err = fusion_init(&fusion_config);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Fusion init failed: %s", esp_err_to_name(err));
         return err;
+    }
+    
+    imu_calibration_t mag_cal;
+    err = config_load_imu_calibration(&mag_cal);
+    if (err == ESP_OK && mag_cal.is_valid) {
+        mag_calibration_t fusion_mag_cal = {
+            .mag_offset_x = mag_cal.mag_offset[0],
+            .mag_offset_y = mag_cal.mag_offset[1],
+            .mag_offset_z = mag_cal.mag_offset[2],
+            .mag_scale_x = 1000,
+            .mag_scale_y = 1000,
+            .mag_scale_z = 1000,
+            .is_calibrated = 1
+        };
+        fusion_set_mag_calibration(&fusion_mag_cal);
+        ESP_LOGI(TAG, "Loaded magnetometer calibration from NVS");
+    } else {
+        ESP_LOGW(TAG, "No magnetometer calibration found, using defaults");
     }
     
     ESP_LOGI(TAG, "Initializing PID controllers...");
