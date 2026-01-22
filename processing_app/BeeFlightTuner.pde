@@ -823,12 +823,12 @@ void completeMagCalibration() {
   magCalibrating = false;
   
   // Send save command with calibration data
-  ByteBuffer bb = ByteBuffer.allocate(32);
+  ByteBuffer bb = ByteBuffer.allocate(24);
   bb.order(ByteOrder.LITTLE_ENDIAN);
   
   bb.put(COMMAND_TYPE_MAG_CAL_SAVE);
-  bb.put((byte)1);  // is_calibrated = true
-  bb.putShort((short)0);  // padding
+  bb.put((byte)0);  // reserved
+  bb.putShort((short)0);  // reserved
   
   // Offsets
   bb.putShort((short)((magMax[0] + magMin[0]) / 2));

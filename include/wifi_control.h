@@ -56,6 +56,7 @@ typedef struct {
     float kp_yaw;
     float ki_yaw;
     float kd_yaw;
+    uint32_t timestamp;
 } pid_update_packet_t;
 
 typedef struct {
