@@ -47,6 +47,7 @@ typedef struct {
 esp_err_t fusion_init(fusion_config_t* config);
 esp_err_t fusion_update(const imu_raw_data_t* raw, orientation_t* output);
 void fusion_reset(void);
+esp_err_t fusion_set_beta(float beta);
 esp_err_t fusion_set_mag_calibration(const mag_calibration_t* cal);
 
 #ifdef __cplusplus

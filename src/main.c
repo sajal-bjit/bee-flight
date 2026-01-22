@@ -181,6 +181,9 @@ static void wifi_task(void* pvParameters) {
                     motor_disarm();
                 }
             }
+        } else if (err != ESP_ERR_TIMEOUT) {
+            ESP_LOGD(TAG, "WiFi command processed or error: %s",
+                     esp_err_to_name(err));
         }
         
         vTaskDelayUntil(&last_wake_time, period_ticks);
@@ -202,6 +205,7 @@ static void telemetry_task(void* pvParameters) {
         telemetry.armed_status = motor_is_armed() ? 1 : 0;
         telemetry.uptime_ms = xTaskGetTickCount() * portTICK_PERIOD_MS;
         telemetry.battery_percent = battery_get_percentage();
+        telemetry.loop_time_us = g_control_loop_time_us;
         
         wifi_send_telemetry(&telemetry);
         

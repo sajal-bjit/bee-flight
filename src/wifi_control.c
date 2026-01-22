@@ -178,13 +178,58 @@ esp_err_t wifi_get_command(flight_command_t* cmd,
         return ESP_ERR_TIMEOUT;
     }
     
-    if ((uint32_t)len < sizeof(flight_command_t)) {
-        ESP_LOGW(TAG, "Invalid command size: %ld", len);
+    if ((uint32_t)len < 1) {
+        ESP_LOGW(TAG, "Invalid packet size: %ld", len);
         return ESP_ERR_INVALID_SIZE;
     }
     
-    memcpy(cmd, buffer, sizeof(flight_command_t));
-    return ESP_OK;
+    uint8_t command_type = buffer[0];
+    
+    if (command_type == COMMAND_TYPE_FLIGHT) {
+        if ((uint32_t)len < sizeof(flight_command_t)) {
+            ESP_LOGW(TAG, "Invalid flight command size: %ld", len);
+            return ESP_ERR_INVALID_SIZE;
+        }
+        memcpy(cmd, buffer, sizeof(flight_command_t));
+        return ESP_OK;
+        
+    } else if (command_type == COMMAND_TYPE_PID_UPDATE) {
+        if ((uint32_t)len < sizeof(pid_update_packet_t)) {
+            ESP_LOGW(TAG, "Invalid PID update packet size: %ld", len);
+            return ESP_ERR_INVALID_SIZE;
+        }
+        pid_update_packet_t* pid_pkt = (pid_update_packet_t*)buffer;
+        return wifi_handle_pid_update(pid_pkt);
+        
+    } else if (command_type == COMMAND_TYPE_BETA_UPDATE) {
+        if ((uint32_t)len < sizeof(beta_update_packet_t)) {
+            ESP_LOGW(TAG, "Invalid beta update packet size: %ld", len);
+            return ESP_ERR_INVALID_SIZE;
+        }
+        beta_update_packet_t* beta_pkt = (beta_update_packet_t*)buffer;
+        return wifi_handle_beta_update(beta_pkt);
+        
+    } else if (command_type == COMMAND_TYPE_MAG_CAL_SAVE) {
+        if ((uint32_t)len < sizeof(mag_cal_packet_t)) {
+            ESP_LOGW(TAG, "Invalid mag cal packet size: %ld", len);
+            return ESP_ERR_INVALID_SIZE;
+        }
+        mag_cal_packet_t* mag_pkt = (mag_cal_packet_t*)buffer;
+        return wifi_handle_mag_cal(mag_pkt);
+        
+    } else if (command_type == COMMAND_TYPE_PID_SAVE ||
+               command_type == COMMAND_TYPE_CONFIG_SAVE ||
+               command_type == COMMAND_TYPE_CALIBRATE) {
+        if ((uint32_t)len < sizeof(flight_command_t)) {
+            ESP_LOGW(TAG, "Invalid special command size: %ld", len);
+            return ESP_ERR_INVALID_SIZE;
+        }
+        memcpy(cmd, buffer, sizeof(flight_command_t));
+        return ESP_OK;
+    }
+    
+    ESP_LOGW(TAG, "Unknown command type: %d", command_type);
+    return ESP_ERR_NOT_SUPPORTED;
 }
 
 bool wifi_is_connected(void) {
@@ -192,6 +237,120 @@ bool wifi_is_connected(void) {
     assert(true);
     
     return s_connected;
+}
+
+esp_err_t wifi_handle_pid_update(const pid_update_packet_t* packet) {
+    assert(packet != NULL);
+    assert(s_initialized == true);
+    
+    ESP_LOGI(TAG, "Updating PID gains from WiFi");
+    
+    pid_gains_t gains_roll = {
+        .kp = packet->kp_roll,
+        .ki = packet->ki_roll,
+        .kd = packet->kd_roll,
+        .output_max = PID_MAX_OUTPUT,
+        .output_min = PID_MIN_OUTPUT
+    };
+    
+    pid_gains_t gains_pitch = {
+        .kp = packet->kp_pitch,
+        .ki = packet->ki_pitch,
+        .kd = packet->kd_pitch,
+        .output_max = PID_MAX_OUTPUT,
+        .output_min = PID_MIN_OUTPUT
+    };
+    
+    pid_gains_t gains_yaw = {
+        .kp = packet->kp_yaw,
+        .ki = packet->ki_yaw,
+        .kd = packet->kd_yaw,
+        .output_max = PID_MAX_OUTPUT,
+        .output_min = PID_MIN_OUTPUT
+    };
+    
+    esp_err_t err = pid_update_gains(PID_AXIS_ROLL, &gains_roll);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to set roll PID gains");
+        return err;
+    }
+    
+    err = pid_update_gains(PID_AXIS_PITCH, &gains_pitch);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to set pitch PID gains");
+        return err;
+    }
+    
+    err = pid_update_gains(PID_AXIS_YAW, &gains_yaw);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to set yaw PID gains");
+        return err;
+    }
+    
+    ESP_LOGI(TAG, "PID gains updated: R(%.2f,%.2f,%.2f) P(%.2f,%.2f,%.2f)",
+             gains_roll.kp, gains_roll.ki, gains_roll.kd,
+             gains_pitch.kp, gains_pitch.ki, gains_pitch.kd);
+    
+    return ESP_OK;
+}
+
+esp_err_t wifi_handle_beta_update(const beta_update_packet_t* packet) {
+    assert(packet != NULL);
+    assert(s_initialized == true);
+    assert(packet->beta >= 0.0f && packet->beta <= 1.0f);
+    
+    ESP_LOGI(TAG, "Updating Madgwick beta: %.3f", packet->beta);
+    
+    esp_err_t err = fusion_set_beta(packet->beta);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to set Madgwick beta");
+        return err;
+    }
+    
+    ESP_LOGI(TAG, "Madgwick beta updated successfully");
+    return ESP_OK;
+}
+
+esp_err_t wifi_handle_mag_cal(const mag_cal_packet_t* packet) {
+    assert(packet != NULL);
+    assert(s_initialized == true);
+    
+    ESP_LOGI(TAG, "Saving magnetometer calibration");
+    
+    mag_calibration_t cal = {
+        .mag_offset_x = packet->offset_x,
+        .mag_offset_y = packet->offset_y,
+        .mag_offset_z = packet->offset_z,
+        .mag_scale_x = packet->scale_x,
+        .mag_scale_y = packet->scale_y,
+        .mag_scale_z = packet->scale_z,
+        .is_calibrated = 1
+    };
+    
+    esp_err_t err = fusion_set_mag_calibration(&cal);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to set mag calibration");
+        return err;
+    }
+    
+    imu_calibration_t imu_cal = {
+        .mag_offset = {packet->offset_x, packet->offset_y, packet->offset_z},
+        .accel_offset = {0, 0, 0},
+        .gyro_offset = {0, 0, 0},
+        .is_valid = 1
+    };
+    
+    err = config_save_imu_calibration(&imu_cal);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to save mag calibration to NVS");
+        return err;
+    }
+    
+    ESP_LOGI(TAG, "Mag cal saved: offset(%d,%d,%d) scale(%d,%d,%d)",
+             cal.mag_offset_x, cal.mag_offset_y, cal.mag_offset_z,
+             cal.mag_scale_x, cal.mag_scale_y, cal.mag_scale_z);
+    
+    return ESP_OK;
 }
 
 esp_err_t wifi_handle_special_command(const flight_command_t* cmd) {

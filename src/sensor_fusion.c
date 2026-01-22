@@ -394,6 +394,17 @@ void fusion_reset(void) {
     ESP_LOGI(TAG, "Fusion state reset");
 }
 
+esp_err_t fusion_set_beta(float beta) {
+    assert(beta >= 0.0f);
+    assert(beta <= 1.0f);
+    
+    s_config.beta = beta;
+    
+    ESP_LOGI(TAG, "Madgwick beta set to: %.3f", beta);
+    
+    return ESP_OK;
+}
+
 esp_err_t fusion_set_mag_calibration(const mag_calibration_t* cal) {
     assert(cal != NULL);
     assert(s_initialized == true);
