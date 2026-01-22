@@ -89,11 +89,11 @@ class BeeFlightControlApp extends StatelessWidget {
       ),
       
       // Card theme
-      cardTheme: CardTheme(
+      cardTheme: const CardThemeData(
         color: AppColors.backgroundDark,
         elevation: 2,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.all(Radius.circular(8)),
         ),
       ),
       
@@ -189,17 +189,17 @@ class BeeFlightControlApp extends StatelessWidget {
       ),
       
       // Dialog theme
-      dialogTheme: DialogTheme(
+      dialogTheme: const DialogThemeData(
         backgroundColor: AppColors.backgroundDark,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
-        contentTextStyle: const TextStyle(
+        contentTextStyle: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 16,
         ),

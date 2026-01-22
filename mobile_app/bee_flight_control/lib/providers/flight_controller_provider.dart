@@ -234,7 +234,7 @@ class FlightControllerProvider extends ChangeNotifier {
       commandType: commandType,
     );
     
-    await _udpService.sendCommand(command);
+    _udpService.sendCommand(command);
     debugPrint('[FlightController] Sent special command: $commandType');
   }
   

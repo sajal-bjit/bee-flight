@@ -70,7 +70,6 @@ class StatusBar extends StatelessWidget {
             statusText = 'Error';
             break;
           case ConnectionStatus.disconnected:
-          default:
             statusColor = AppColors.textSecondary;
             statusIcon = Icons.wifi_off;
             statusText = 'Disconnected';

@@ -5,12 +5,17 @@ class AppConstants {
   static const int flightControllerPort = 8888;
   static const int localUdpPort = 9999;
   
+  // Network configuration aliases (for compatibility)
+  static const String esp32IpAddress = flightControllerIp;
+  static const int esp32Port = flightControllerPort;
+  
   // Connection
   static const Duration connectionTimeout = Duration(seconds: 2);
   static const Duration telemetryTimeout = Duration(milliseconds: 2000);
   
   // Command sending
   static const Duration commandSendInterval = Duration(milliseconds: 20); // 50Hz
+  static const int commandSendIntervalMs = 20; // 50Hz
   static const Duration telemetryUpdateInterval = Duration(milliseconds: 100); // 10Hz
   
   // Flight control limits
@@ -25,6 +30,7 @@ class AppConstants {
   
   // Command scaling
   static const int commandScale = 1000; // Convert -1.0/+1.0 to -1000/+1000
+  static const int commandScaling = commandScale; // Alias for compatibility
   
   // UI
   static const double joystickDeadzone = 0.05;

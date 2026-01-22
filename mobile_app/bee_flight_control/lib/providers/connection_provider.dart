@@ -102,7 +102,7 @@ class ConnectionProvider extends ChangeNotifier {
     _stopHealthCheck();
     
     try {
-      await _udpService.disconnect();
+      _udpService.disconnect();
       _updateStatus(ConnectionStatus.disconnected);
       _lastHeartbeat = null;
       _errorMessage = null;
@@ -149,11 +149,8 @@ class ConnectionProvider extends ChangeNotifier {
     
     if (_lastHeartbeat == null) {
       // No data received yet, but we're "connected"
-      final now = DateTime.now();
-      if (_status == ConnectionStatus.connected) {
-        // Give it 2 seconds before marking as error
-        // This is just a safety check since we should get telemetry immediately
-      }
+      // Give it 2 seconds before marking as error
+      // This is just a safety check since we should get telemetry immediately
       return;
     }
     

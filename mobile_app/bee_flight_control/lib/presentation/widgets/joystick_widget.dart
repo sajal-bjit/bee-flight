@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/constants/app_enums.dart';
 
@@ -163,7 +164,7 @@ class _JoystickWidgetState extends State<JoystickWidget> {
     double dy = -(localPosition.dy - center) / radius; // Invert Y
 
     // Clamp to circular boundary
-    final distance = (dx * dx + dy * dy).sqrt();
+    final distance = sqrt(dx * dx + dy * dy);
     if (distance > 1.0) {
       dx /= distance;
       dy /= distance;
@@ -313,7 +314,7 @@ class _ThrottleYawJoystickState extends State<ThrottleYawJoystick> {
     double dy = -(localPosition.dy - center) / radius;
 
     // Clamp to circular boundary
-    final distance = (dx * dx + dy * dy).sqrt();
+    final distance = sqrt(dx * dx + dy * dy);
     if (distance > 1.0) {
       dx /= distance;
       dy /= distance;

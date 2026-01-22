@@ -39,6 +39,7 @@ class FlightCommand {
     required double pitch,
     required double yaw,
     required bool armDisarm,
+    CommandType commandType = CommandType.flight,
   }) {
     return FlightCommand(
       throttle: (throttle * AppConstants.commandScale).round().clamp(0, AppConstants.commandScale),
@@ -46,6 +47,7 @@ class FlightCommand {
       pitch: (pitch * AppConstants.commandScale).round().clamp(-AppConstants.commandScale, AppConstants.commandScale),
       yaw: (yaw * AppConstants.commandScale).round().clamp(-AppConstants.commandScale, AppConstants.commandScale),
       armDisarm: armDisarm,
+      commandType: commandType,
     );
   }
 

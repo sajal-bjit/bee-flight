@@ -7,7 +7,9 @@ enum CommandType {
   pidUpdate(2),
   betaUpdate(3),
   magCalStart(4),
-  magCalSave(5);
+  magCalSave(5),
+  configSave(6),
+  calibrate(7);
 
   const CommandType(this.value);
   final int value;
@@ -40,9 +42,11 @@ class AppColors {
   static const Color success = Color(0xFF4CAF50);
   static const Color warning = Color(0xFFFF9800);
   static const Color error = Color(0xFFF44336);
+  static const Color danger = Color(0xFFF44336); // Alias for error
   static const Color info = Color(0xFF2196F3);
   
   // Background colors
+  static const Color background = Color(0xFF121212); // Main background
   static const Color backgroundDark = Color(0xFF1A1A1A);
   static const Color backgroundCard = Color(0xFF2A2A2A);
   static const Color backgroundLight = Color(0xFF3A3A3A);

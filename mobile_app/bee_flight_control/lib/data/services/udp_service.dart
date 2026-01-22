@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:async';
 import 'dart:typed_data';
 import '../../core/constants/app_constants.dart';
+import '../../core/constants/app_enums.dart';
 import '../models/telemetry_data.dart';
 import '../models/flight_command.dart';
 
@@ -22,13 +23,13 @@ class UdpService {
   // Stream controllers
   final StreamController<TelemetryData> _telemetryController =
       StreamController<TelemetryData>.broadcast();
-  final StreamController<bool> _connectionController =
-      StreamController<bool>.broadcast();
+  final StreamController<ConnectionStatus> _connectionController =
+      StreamController<ConnectionStatus>.broadcast();
   
   // Getters
   bool get isConnected => _isConnected;
   Stream<TelemetryData> get telemetryStream => _telemetryController.stream;
-  Stream<bool> get connectionStream => _connectionController.stream;
+  Stream<ConnectionStatus> get connectionStream => _connectionController.stream;
 
   /// Connect to the flight controller
   /// 
@@ -46,7 +47,7 @@ class UdpService {
       _socket!.listen(_handleDatagramEvent, onError: _handleError);
       
       _isConnected = true;
-      _connectionController.add(true);
+      _connectionController.add(ConnectionStatus.connected);
       
       print('[UdpService] Connected on port ${AppConstants.localUdpPort}');
       return true;
@@ -54,7 +55,7 @@ class UdpService {
     } catch (e) {
       print('[UdpService] Connection failed: $e');
       _isConnected = false;
-      _connectionController.add(false);
+      _connectionController.add(ConnectionStatus.error);
       return false;
     }
   }
@@ -80,7 +81,7 @@ class UdpService {
         // Update connection status
         if (!_isConnected) {
           _isConnected = true;
-          _connectionController.add(true);
+          _connectionController.add(ConnectionStatus.connected);
         }
       } else {
         print('[UdpService] Invalid telemetry packet size: ${data.length}');
@@ -94,7 +95,7 @@ class UdpService {
   void _handleError(dynamic error) {
     print('[UdpService] Socket error: $error');
     _isConnected = false;
-    _connectionController.add(false);
+    _connectionController.add(ConnectionStatus.error);
   }
 
   /// Send flight command to the flight controller
@@ -123,7 +124,7 @@ class UdpService {
     _socket?.close();
     _socket = null;
     _isConnected = false;
-    _connectionController.add(false);
+    _connectionController.add(ConnectionStatus.disconnected);
     print('[UdpService] Disconnected');
   }
 
